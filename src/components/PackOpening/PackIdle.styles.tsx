@@ -3,7 +3,7 @@ import { css, keyframes } from '@emotion/react'
 import styled from '@emotion/styled'
 
 import deluxePackBg from '@/assets/deluxe-pack-bg.jpg'
-import pokeballIcon from '@/assets/pokeball_pattern_icon.png'
+import pokeballIcon from '@/assets/pokeball_pattern_icon.svg'
 
 const pb = `url(${pokeballIcon})`
 
