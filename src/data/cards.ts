@@ -26,5 +26,5 @@ const CARD_FILES = [
 export const CARDS: CustomCard[] = CARD_FILES.map((file) => ({
   id: file,
   name: file.replace(/^\d+-/, '').replace(/\.1$/, ''),
-  image: encodeURI(`/LFI-cards/${file}.png`),
+  image: encodeURI(`${import.meta.env.BASE_URL}LFI-cards/${file}.png`),
 }))
