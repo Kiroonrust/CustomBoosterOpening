@@ -1,73 +1,33 @@
-import { FC, useState } from 'react'
+import { FC } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { FastForward } from 'lucide-react'
 
 import { Card } from '@/components'
-import { Card as CardType } from '@/types/api'
+import { CustomCard } from '@/data/cards'
 
 import * as S from './CardRevealStack.styles'
 
 interface CardRevealStackProps {
-  cards: CardType[]
-  errorMessage: string | null
-  isLoading: boolean
+  cards: CustomCard[]
   isTopCardFlipped: boolean
   revealedIndex: number
   onAdvanceCard: () => void
   onFlipCard: () => void
-  onOpenAnother: () => void
   onSkipReveal: () => void
 }
 
 const CardRevealStack: FC<CardRevealStackProps> = ({
   cards,
-  errorMessage,
-  isLoading,
   isTopCardFlipped,
   revealedIndex,
   onAdvanceCard,
   onFlipCard,
-  onOpenAnother,
   onSkipReveal,
 }) => {
   const currentCard = cards[revealedIndex]
-  const [detailsCard, setDetailsCard] = useState(currentCard)
   const queuedCards = cards.slice(revealedIndex + 1, revealedIndex + 5)
 
-  if (errorMessage) {
-    return (
-      <S.RevealContainer>
-        <S.StatePanel>
-          <S.CardName>Pack opening failed</S.CardName>
-          <S.HelperText>{errorMessage}</S.HelperText>
-          <S.ActionButton onClick={onOpenAnother}>Try again</S.ActionButton>
-        </S.StatePanel>
-      </S.RevealContainer>
-    )
-  }
-
-  if (isLoading && cards.length === 0) {
-    return (
-      <S.RevealContainer>
-        <S.LoadingSpinner />
-      </S.RevealContainer>
-    )
-  }
-
-  if (cards.length === 0) {
-    return (
-      <S.RevealContainer>
-        <S.StatePanel>
-          <S.CardName>No cards were returned</S.CardName>
-          <S.HelperText>
-            This set didn&apos;t come back with a playable pack. Let&apos;s
-            reset and try again.
-          </S.HelperText>
-          <S.ActionButton onClick={onOpenAnother}>Reset pack</S.ActionButton>
-        </S.StatePanel>
-      </S.RevealContainer>
-    )
-  }
+  if (!currentCard) return null
 
   const handleCardClick = () => {
     if (isTopCardFlipped) {
@@ -75,15 +35,13 @@ const CardRevealStack: FC<CardRevealStackProps> = ({
       return
     }
 
-    setDetailsCard(currentCard)
     onFlipCard()
   }
 
   return (
     <S.RevealContainer>
       <S.ActiveCardDetails $isVisible={isTopCardFlipped}>
-        <S.CardName>{detailsCard?.name ?? 'Mystery pull'}</S.CardName>
-        <S.CardRarity>{detailsCard?.rarity ?? 'Unknown rarity'}</S.CardRarity>
+        <S.CardName>{currentCard.name}</S.CardName>
       </S.ActiveCardDetails>
       <S.RevealStage>
         <S.StackShell>

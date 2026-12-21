@@ -1,14 +1,9 @@
-import { useContext, useEffect, useState } from 'react'
-
-import { Backdrop, Credits, PackOpening, PackSelector } from '@/components'
-import { SelectedPackContext } from '@/context/SelectedPack'
+import { Backdrop, Credits, PackOpening } from '@/components'
 import { usePackOpeningState } from '@/hooks/usePackOpeningState'
 
 import * as S from '@/App.styles'
 
 const App = () => {
-  const { selectedPack } = useContext(SelectedPackContext)
-  const [isPackSelectorOpen, setIsPackSelectorOpen] = useState(false)
   const {
     phase,
     openingRun,
@@ -25,17 +20,9 @@ const App = () => {
     resetOpening,
   } = usePackOpeningState()
 
-  useEffect(() => {
-    resetOpening()
-  }, [resetOpening, selectedPack.id])
-
   return (
     <S.HeaderAndContentContainer>
       <Backdrop />
-      <PackSelector
-        isOpen={isPackSelectorOpen}
-        onToggle={() => setIsPackSelectorOpen((currentValue) => !currentValue)}
-      />
       <S.ContentWrapper>
         <PackOpening
           isTopCardFlipped={isTopCardFlipped}

@@ -2,18 +2,18 @@ import { FC, KeyboardEvent, useEffect, useState } from 'react'
 import Tilt from 'react-parallax-tilt'
 
 import cardBack from '@/assets/card-back.png'
-import { Card as CardType } from '@/types/api'
+import { CustomCard } from '@/data/cards'
 
 import * as S from './Card.styles'
 
 interface CardProps {
-  card: CardType
+  card: CustomCard
   isCardFlipped: boolean
   onClick?: () => void
 }
 
 const Card: FC<CardProps> = ({ card, isCardFlipped, onClick }) => {
-  const shouldCardBeFlipped = card?.images && isCardFlipped
+  const shouldCardBeFlipped = Boolean(card) && isCardFlipped
   const [isTiltReady, setIsTiltReady] = useState(false)
 
   useEffect(() => {
@@ -59,9 +59,9 @@ const Card: FC<CardProps> = ({ card, isCardFlipped, onClick }) => {
             tiltEnable={isTiltReady}
           >
             <S.CardImage
-              alt={card?.name ?? 'Pokemon card'}
+              alt={card?.name ?? 'Card'}
               draggable={false}
-              src={card?.images && card?.images?.large}
+              src={card?.image}
             />
           </Tilt>
         </S.CardFront>

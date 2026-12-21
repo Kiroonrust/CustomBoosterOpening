@@ -2,21 +2,16 @@ import { FC, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import Tilt from 'react-parallax-tilt'
 
-import { Card } from '@/types/api'
+import { CustomCard } from '@/data/cards'
 
 import * as S from './PackSummary.styles'
 
 interface PackSummaryProps {
-  cards: Card[]
-  isGodPack: boolean
+  cards: CustomCard[]
   onOpenAnother: () => void
 }
 
-const PackSummary: FC<PackSummaryProps> = ({
-  cards,
-  isGodPack,
-  onOpenAnother,
-}) => {
+const PackSummary: FC<PackSummaryProps> = ({ cards, onOpenAnother }) => {
   const [inspectedCardId, setInspectedCardId] = useState<string | null>(null)
   const inspectorCardRef = useRef<HTMLButtonElement | null>(null)
 
@@ -63,13 +58,10 @@ const PackSummary: FC<PackSummaryProps> = ({
     <S.SummaryContainer>
       <S.SummaryHeader>
         <S.SummaryHeadingRow>
-          <S.SummaryHeading>Your Pulls</S.SummaryHeading>
-          {isGodPack ? <S.SummaryBadge>God pack</S.SummaryBadge> : null}
+          <S.SummaryHeading>Your Cards</S.SummaryHeading>
         </S.SummaryHeadingRow>
         <S.SummarySubheading>
-          {isGodPack
-            ? 'Every card in this pack rolled as a high-rarity hit.'
-            : 'All cards from this pack, ready for one last look.'}
+          All cards from this pack, ready for one last look.
         </S.SummarySubheading>
       </S.SummaryHeader>
       <S.SummaryGrid>
@@ -87,9 +79,9 @@ const PackSummary: FC<PackSummaryProps> = ({
               }}
             >
               <S.PullImage
-                alt={card.name ?? 'Pokemon card'}
+                alt={card.name}
                 draggable={false}
-                src={card.images.large}
+                src={card.image}
               />
             </S.PullCardMotion>
           </S.PullCardButton>
@@ -97,7 +89,7 @@ const PackSummary: FC<PackSummaryProps> = ({
       </S.SummaryGrid>
       <S.SummaryFooter>
         <S.SummaryButton onClick={onOpenAnother}>
-          Open another pack
+          Open the pack again
         </S.SummaryButton>
       </S.SummaryFooter>
       {inspectedCard ? (
@@ -134,9 +126,9 @@ const PackSummary: FC<PackSummaryProps> = ({
                   tiltEnable={true}
                 >
                   <S.InspectorImage
-                    alt={inspectedCard.name ?? 'Pokemon card'}
+                    alt={inspectedCard.name}
                     draggable={false}
-                    src={inspectedCard.images.large}
+                    src={inspectedCard.image}
                   />
                 </Tilt>
               </S.InspectorCardMotion>

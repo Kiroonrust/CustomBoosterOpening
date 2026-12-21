@@ -1,27 +1,16 @@
-import { FC, PointerEvent, useContext, useEffect, useRef } from 'react'
+import { FC, PointerEvent, useEffect, useRef } from 'react'
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion'
 
-import { SHOW_FORCE_GOD_PACK_BUTTON } from '@/feature-flags'
-import fallbackLogo from '@/assets/fallback-logo.png'
-import { SelectedPackContext } from '@/context/SelectedPack'
-import { usePackArt } from '@/hooks/usePackArt'
 import { PackOpeningPhase } from '@/hooks/usePackOpeningState'
 
 import * as S from './PackIdle.styles'
-import PackLoadingFan from './PackLoadingFan'
 import PackVisual from './PackVisual'
 
 interface PackCuttingProps {
-  canOpenPack: boolean
-  hasLoadError: boolean
-  isLoading: boolean
   phase: PackOpeningPhase
-  packHintText: string
   onCutCancel: () => void
   onCutComplete: () => void
-  onForceGodPack: () => void
   onCutFinish: () => void
-  onRetryLoadSet: () => void
   onCutStart: () => void
 }
 
@@ -32,22 +21,12 @@ const CUT_FINISH_DURATION_SECONDS = 0.22
 const CUT_RETURN_DURATION_SECONDS = 0.18
 
 const PackCutting: FC<PackCuttingProps> = ({
-  canOpenPack,
-  hasLoadError,
-  isLoading,
   phase,
-  packHintText,
   onCutCancel,
   onCutComplete,
-  onForceGodPack,
   onCutFinish,
-  onRetryLoadSet,
   onCutStart,
 }) => {
-  const { selectedPack } = useContext(SelectedPackContext)
-  const packArt = usePackArt(selectedPack.id)
-  const logoSrc = selectedPack.logoUrl ?? fallbackLogo
-
   const packRef = useRef<HTMLDivElement>(null)
   const trackerRef = useRef<HTMLDivElement>(null)
   const isPointerActiveRef = useRef(false)
@@ -78,8 +57,6 @@ const PackCutting: FC<PackCuttingProps> = ({
   }
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!canOpenPack) return
-
     isPointerActiveRef.current = true
     trackerBoundsRef.current =
       trackerRef.current?.getBoundingClientRect() ?? null
@@ -126,41 +103,13 @@ const PackCutting: FC<PackCuttingProps> = ({
     })
   }
 
-  if (isLoading) {
-    return (
-      <S.IdleContainer>
-        <PackLoadingFan />
-      </S.IdleContainer>
-    )
-  }
-
   const isCutting = phase === 'cutting' || phase === 'finishing'
   const isIdle = phase === 'idle'
-  const isInteractive = canOpenPack && (phase === 'cutting' || isIdle)
+  const isInteractive = phase === 'cutting' || isIdle
   const isDetached = phase === 'finishing'
-  const shouldShowSwipeGuide = isIdle && canOpenPack && !hasLoadError
 
   return (
     <S.IdleContainer>
-      {SHOW_FORCE_GOD_PACK_BUTTON ? (
-        <button
-          onClick={onForceGodPack}
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            zIndex: 6,
-            padding: '30px',
-            background: '#00ff11',
-            color: '#222',
-            fontWeight: 800,
-            cursor: 'pointer',
-          }}
-          type="button"
-        >
-          test god pack
-        </button>
-      ) : null}
       <motion.div
         animate={{ opacity: 1, y: 0 }}
         initial={{ opacity: 0, y: -30 }}
@@ -176,16 +125,14 @@ const PackCutting: FC<PackCuttingProps> = ({
             <S.PackCard
               ref={packRef}
               $isCutting={isCutting}
-              $isInteractive={canOpenPack}
+              $isInteractive={true}
             >
-              {!isDetached && (
-                <PackVisual logoSrc={logoSrc} packArt={packArt} />
-              )}
+              {!isDetached && <PackVisual />}
               {isDetached && (
                 <>
                   <S.PackBodySlice>
                     <S.PackSurface>
-                      <PackVisual logoSrc={logoSrc} packArt={packArt} />
+                      <PackVisual />
                     </S.PackSurface>
                   </S.PackBodySlice>
                   <motion.div
@@ -202,13 +149,13 @@ const PackCutting: FC<PackCuttingProps> = ({
                   >
                     <S.PackCapSlice>
                       <S.PackSurface>
-                        <PackVisual logoSrc={logoSrc} packArt={packArt} />
+                        <PackVisual />
                       </S.PackSurface>
                     </S.PackCapSlice>
                   </motion.div>
                 </>
               )}
-              {shouldShowSwipeGuide && (
+              {isIdle && (
                 <S.SwipeGuideRail>
                   <motion.div
                     animate={{ x: ['-100%', '100%'] }}
@@ -271,18 +218,7 @@ const PackCutting: FC<PackCuttingProps> = ({
           </motion.div>
         </S.PackWrapper>
       </motion.div>
-      {hasLoadError ? (
-        <S.ErrorActions>
-          <S.SwipeHintError $isHidden={!isIdle}>
-            {packHintText}
-          </S.SwipeHintError>
-          {isIdle && (
-            <S.RetryButton onClick={onRetryLoadSet}>Retry</S.RetryButton>
-          )}
-        </S.ErrorActions>
-      ) : (
-        <S.SwipeHint $isHidden={!isIdle}>{packHintText}</S.SwipeHint>
-      )}
+      <S.SwipeHint $isHidden={!isIdle}>Swipe the top to open</S.SwipeHint>
     </S.IdleContainer>
   )
 }

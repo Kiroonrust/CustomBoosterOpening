@@ -4,12 +4,7 @@ import { motion } from 'framer-motion'
 import * as S from './PackIdle.styles'
 import PackVisual from './PackVisual'
 
-interface PackTearProps {
-  logoSrc: string
-  packArt: string | null
-}
-
-const PackTear: FC<PackTearProps> = ({ logoSrc, packArt }) => (
+const PackTear: FC = () => (
   <S.IdleContainer>
     <motion.div
       animate={{ opacity: 1, y: 0 }}
@@ -44,7 +39,7 @@ const PackTear: FC<PackTearProps> = ({ logoSrc, packArt }) => (
           >
             <S.PackBodySlice>
               <S.PackSurface>
-                <PackVisual logoSrc={logoSrc} packArt={packArt} />
+                <PackVisual />
               </S.PackSurface>
             </S.PackBodySlice>
           </motion.div>
@@ -66,7 +61,7 @@ const PackTear: FC<PackTearProps> = ({ logoSrc, packArt }) => (
           >
             <S.PackCapSlice>
               <S.PackSurface>
-                <PackVisual logoSrc={logoSrc} packArt={packArt} />
+                <PackVisual />
               </S.PackSurface>
             </S.PackCapSlice>
           </motion.div>
